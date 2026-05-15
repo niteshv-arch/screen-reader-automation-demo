@@ -13,7 +13,7 @@ public class SR_FocusOrderTest {
     public void captureTraversalOrder() throws Exception {
         WebDriver driver = BrowserStackHelper.createWindowsDriver();
         try {
-            driver.get("browserstack.com");
+            driver.get("https://browserstack.com");
 
             // Enable NVDA
             ((RemoteWebDriver) driver).executeScript(
@@ -39,8 +39,24 @@ public class SR_FocusOrderTest {
                 }
             }
 
-            // Expected sequence (example)
-            List<String> expected = List.of("Home", "Search", "Products", "Cart", "Checkout");
+            // Print all captured spoken items for discovery
+            System.out.println("=== NVDA Spoken Order (all captured) ===");
+            for (int i = 0; i < spokenOrder.size(); i++) {
+                System.out.println("  [" + i + "] " + spokenOrder.get(i));
+            }
+
+            // ✅ Assertion 1: NVDA must have spoken at least 5 items
+            Assert.assertTrue(spokenOrder.size() >= 5,
+                "Expected at least 5 focusable items to be spoken by NVDA, but got: " + spokenOrder.size());
+
+            // Expected sequence based on actual NVDA output observed on browserstack.com
+            List<String> expected = List.of(
+                "BrowserStack Logo",        // index 0: logo link
+                "Search",                   // index 1: search button
+                "Menu Toggle",              // index 2: mobile menu toggle
+                "Get started free",         // index 3: CTA link in main
+                "Talk to us"                // index 4: Talk to us button
+            );
 
             // Very simple contains-based matching — compare top N
             for (int i = 0; i < Math.min(expected.size(), spokenOrder.size()); i++) {
@@ -59,4 +75,3 @@ public class SR_FocusOrderTest {
         }
     }
 }
-
